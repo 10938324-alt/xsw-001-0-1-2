@@ -96,6 +96,23 @@ export const seedItems = [
   }
 ]
 
+export const seedIntents = [
+  {
+    id: 'intent-1',
+    itemId: 'item-hoe',
+    fromVillagerId: 'v-wang',
+    content: '我想用一个闲置的不锈钢喷壶换你的锄头，喷壶九成新，只用过几次。',
+    createdAt: '2026-06-10'
+  },
+  {
+    id: 'intent-2',
+    itemId: 'item-chair',
+    fromVillagerId: 'v-zhao',
+    content: '60块钱我要了，周末有空去取，您看行吗？',
+    createdAt: '2026-06-08'
+  }
+]
+
 export const seedReviews = [
   {
     id: 'r-1',

@@ -19,7 +19,10 @@ const {
   getOwner,
   getItemAverageRating,
   leaderboard,
-  marketStats
+  marketStats,
+  addIntent,
+  getIntentsByItemId,
+  hasUserSubmittedIntent
 } = useMarketplace()
 
 const filters = ref({ ...DEFAULT_FILTERS })
@@ -110,6 +113,8 @@ function handleCreateItem(payload) {
           :owner="selectedItem ? getOwner(selectedItem.ownerId) : null"
           :average-rating="selectedItem ? getItemAverageRating(selectedItem.id) : 0"
           :villagers="villagers"
+          :intents="selectedItem ? getIntentsByItemId(selectedItem.id) : []"
+          :add-intent="addIntent"
           @status-change="updateItemStatus"
           @review="addReview"
         />

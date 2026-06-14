@@ -1,25 +1,28 @@
 import { computed, ref, watch } from 'vue'
-import { seedItems, seedReviews, seedVillagers } from '../data/seedData'
+import { seedItems, seedReviews, seedVillagers, seedIntents } from '../data/seedData'
 import { loadState, saveState } from '../services/storage'
 
 const initialState = loadState({
   items: seedItems,
   villagers: seedVillagers,
-  reviews: seedReviews
+  reviews: seedReviews,
+  intents: seedIntents
 })
 
 export function useMarketplace() {
   const items = ref(initialState.items)
   const villagers = ref(initialState.villagers)
   const reviews = ref(initialState.reviews)
+  const intents = ref(initialState.intents)
 
   watch(
-    [items, villagers, reviews],
+    [items, villagers, reviews, intents],
     () => {
       saveState({
         items: items.value,
         villagers: villagers.value,
-        reviews: reviews.value
+        reviews: reviews.value,
+        intents: intents.value
       })
     },
     { deep: true }
@@ -111,17 +114,62 @@ export function useMarketplace() {
     })
   }
 
+  function addIntent(payload) {
+    const existing = intents.value.find(
+      (intent) => intent.itemId === payload.itemId && intent.fromVillagerId === payload.fromVillagerId
+    )
+    if (existing) {
+      return { success: false, error: '您已对该物品发起过交换意向，请等待发布者回复。' }
+    }
+
+    const created = {
+      ...payload,
+      id: `intent-${crypto.randomUUID()}`,
+      createdAt: new Date().toISOString().slice(0, 10)
+    }
+
+    intents.value = [created, ...intents.value]
+    return { success: true, intent: created }
+  }
+
+  function getIntentsByItemId(itemId) {
+    return intents.value.filter((intent) => intent.itemId === itemId)
+  }
+
+  function getIntentsByOwnerId(ownerId) {
+    const ownerItems = items.value.filter((item) => item.ownerId === ownerId)
+    const ownerItemIds = new Set(ownerItems.map((item) => item.id))
+    return intents.value
+      .filter((intent) => ownerItemIds.has(intent.itemId))
+      .map((intent) => {
+        const item = items.value.find((i) => i.id === intent.itemId)
+        const fromVillager = villagers.value.find((v) => v.id === intent.fromVillagerId)
+        return { ...intent, itemName: item?.name ?? '', fromVillagerName: fromVillager?.name ?? '', fromVillagerPhone: fromVillager?.phone ?? '' }
+      })
+  }
+
+  function hasUserSubmittedIntent(itemId, villagerId) {
+    return intents.value.some(
+      (intent) => intent.itemId === itemId && intent.fromVillagerId === villagerId
+    )
+  }
+
   return {
     items,
     villagers,
     reviews,
+    intents,
     addItem,
     addReview,
     updateItemStatus,
     getOwner,
     getItemAverageRating,
     leaderboard,
-    marketStats
+    marketStats,
+    addIntent,
+    getIntentsByItemId,
+    getIntentsByOwnerId,
+    hasUserSubmittedIntent
   }
 }
 
